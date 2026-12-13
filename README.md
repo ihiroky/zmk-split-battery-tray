@@ -33,7 +33,7 @@ reflects the device's USB iProduct name:
 | ----------- | --------------------------------------------------------------------------------------------------- |
 | Firmware C  | Any ZMK split keyboard with a dongle (totem, corne, sofle, lily58, …). No board-specific code.      |
 | USB VID:PID | Defaults to `1d50:615e` (OpenMoko's allocation for ZMK Project — shared by most ZMK dongle builds). |
-| Host        | Ubuntu / GNOME Shell 45+. Tested on GNOME 46 / X11.                                                 |
+| Host        | GNOME Shell 45–48 and 50. Ubuntu 26.04 LTS uses GNOME Shell 50 on Wayland.                           |
 
 If your dongle uses different USB IDs, override `VENDOR_ID` /
 `PRODUCT_ID` in `extension/extension.js` and the `idVendor` /
@@ -125,10 +125,16 @@ Commit, push, let GitHub Actions build, flash dongle + halves.
 That installs the udev rule, compiles the GSettings schema, copies the
 extension into
 `~/.local/share/gnome-shell/extensions/zmk-split-battery@bogamie.github.io/`,
-and enables it. Reload GNOME Shell:
+and tries to enable it. Reload GNOME Shell:
 
-- **X11**: press `Alt+F2`, type `r`, hit Enter.
-- **Wayland**: log out and back in.
+- **Wayland (including Ubuntu 26.04 LTS)**: log out and back in.
+- **Older X11 sessions**: press `Alt+F2`, type `r`, hit Enter.
+
+If the installer could not enable the extension, run this after reloading:
+
+```sh
+gnome-extensions enable zmk-split-battery@bogamie.github.io
+```
 
 ## Settings
 

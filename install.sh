@@ -20,12 +20,24 @@ mkdir -p "$EXT_DIR"
 cp -r "$REPO_DIR/extension/." "$EXT_DIR/"
 
 echo ">> extension: enable"
-gnome-extensions enable "$UUID" || true
+if gnome-extensions enable "$UUID"; then
+    ENABLE_AFTER_RELOAD=false
+else
+    ENABLE_AFTER_RELOAD=true
+fi
 
 echo
 echo "Done. Reload GNOME Shell to pick up the new extension:"
-echo "  - X11: press Alt+F2, type 'r', press Enter"
-echo "  - Wayland: log out and log back in"
+if [[ ${XDG_SESSION_TYPE:-} == x11 ]]; then
+    echo "  - Press Alt+F2, type 'r', press Enter"
+else
+    echo "  - Log out and log back in"
+fi
+if "$ENABLE_AFTER_RELOAD"; then
+    echo
+    echo "Enable the extension after reloading GNOME Shell:"
+    echo "  gnome-extensions enable $UUID"
+fi
 echo
 echo "Tweak settings:"
 echo "  gnome-extensions prefs $UUID"
