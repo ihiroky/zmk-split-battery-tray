@@ -1,8 +1,8 @@
 # zmk-split-battery-tray
 
-A GNOME Shell top-bar indicator that shows the **left** and **right**
-battery percentages of a [ZMK][zmk] split keyboard used in dongle
-mode.
+GNOME Shell and Windows taskbar indicators that show the **left** and
+**right** battery percentages of a [ZMK][zmk] split keyboard used in
+dongle mode.
 
 The dongle's stock USB-HID interface only carries keyboard reports, so
 this project ships **two pieces** that work together:
@@ -10,8 +10,10 @@ this project ships **two pieces** that work together:
 1. A small **firmware patch** (under `firmware/`) you drop into your
    [`zmk-config`][zmk-config]. It adds a second USB HID interface on
    the dongle that publishes the peripheral battery values.
-2. A **GNOME Shell extension** (under `extension/`) that reads that
-   interface and renders the values in the top bar.
+2. A host app that reads the battery interface. The **GNOME Shell
+   extension** (under `extension/`) shows the values in the top bar.
+   The **Windows app** (under `windows/`) shows them in the notification
+   area.
 
 [zmk]: https://zmk.dev
 [zmk-config]: https://zmk.dev/docs/user-setup
@@ -129,6 +131,49 @@ and enables it. Reload GNOME Shell:
 
 - **X11**: press `Alt+F2`, type `r`, hit Enter.
 - **Wayland**: log out and back in.
+
+### Windows
+
+Run `dist/windows/ZMK-Split-Battery-Tray-Setup-x64.exe` from this repository's
+build output. The x64 installer includes the .NET Desktop Runtime and
+installs for the current user. It adds **ZMK Split Battery Tray** to the
+Start menu and offers a desktop shortcut.
+
+The notification area icon shows left and right battery levels as two bars.
+The bars round to the nearest 10%, with empty and full reserved for exactly
+0% and 100%. A dash marks an unknown level. Hover over or click the icon to
+see both exact percentages. Use its menu to swap left and right, toggle
+**Start at sign-in**, or exit.
+Windows may place the icon in the notification area's overflow menu.
+To turn automatic startup off, click **Start at sign-in** again.
+Use Windows **Installed apps** to uninstall. Exit the tray app first
+when upgrading or uninstalling.
+
+#### Build the Windows installer
+
+On GitHub, open **Actions → Windows Installer → Run workflow**. You can
+optionally set the installer version. Download
+`ZMK-Split-Battery-Tray-Setup-x64.exe` from the run's **Artifacts** section.
+The workflow also builds the installer when Windows files change on
+`main`.
+
+In Windows PowerShell at the repository root, with the .NET 10 SDK
+and Inno Setup 6 installed:
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\windows\Build-Installer.ps1
+```
+
+#### Run from source
+
+The console probe prints the connection state and battery reports from
+the flashed dongle. Press Ctrl+C to close it, or launch the tray app
+directly for development:
+
+```powershell
+dotnet run --project windows/BatteryProbe
+dotnet run --project windows/BatteryTray
+```
 
 ## Settings
 

@@ -1,0 +1,54 @@
+name: Windows Installer
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Installer version (optional, e.g. 0.2.0)
+        type: string
+  push:
+    branches:
+      - main
+    paths:
+      - 'windows/**'
+      - '.github/workflows/windows-installer.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  installer:
+    runs-on: windows-2025
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Set up .NET 10
+        id: dotnet
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Build the x64 installer
+        shell: powershell
+        env:
+          DOTNET_SDK_VERSION: ${{ steps.dotnet.outputs.dotnet-version }}
+          INSTALLER_VERSION: ${{ inputs.version }}
+        run: |
+          @{ sdk = @{ version = $env:DOTNET_SDK_VERSION; rollForward = 'disable' } } |
+            ConvertTo-Json | Set-Content global.json -Encoding Ascii
+
+          $parameters = @{}
+          if ($env:INSTALLER_VERSION) {
+            $parameters.Version = $env:INSTALLER_VERSION
+          }
+          & .\windows\Build-Installer.ps1 @parameters
+
+      - name: Upload the installer
+        uses: actions/upload-artifact@v7
+        with:
+          path: dist/windows/ZMK-Split-Battery-Tray-Setup-x64.exe
+          archive: false
+          if-no-files-found: error
