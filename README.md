@@ -139,8 +139,11 @@ build output. The x64 installer includes the .NET Desktop Runtime and
 installs for the current user. It adds **ZMK Split Battery Tray** to the
 Start menu and offers a desktop shortcut.
 
-Hover over the notification area icon to see both battery levels. Use
-its menu to swap left and right, toggle **Start at sign-in**, or exit.
+The notification area icon shows left and right battery levels as two bars.
+The bars round to the nearest 10%, with empty and full reserved for exactly
+0% and 100%. A dash marks an unknown level. Hover over or click the icon to
+see both exact percentages. Use its menu to swap left and right, toggle
+**Start at sign-in**, or exit.
 Windows may place the icon in the notification area's overflow menu.
 To turn automatic startup off, click **Start at sign-in** again.
 Use Windows **Installed apps** to uninstall. Exit the tray app first

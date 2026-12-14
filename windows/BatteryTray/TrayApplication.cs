@@ -21,6 +21,8 @@ internal sealed class TrayApplication : ApplicationContext
     private readonly NotifyIcon icon;
     private readonly Task monitor;
     private BatteryStatus status = new(ConnectionState.Searching);
+    private (int? Left, int? Right)? barSteps;
+    private Icon? barsIcon;
     private bool exiting;
 
     public TrayApplication()
@@ -78,6 +80,21 @@ internal sealed class TrayApplication : ApplicationContext
         description.Text = status.Description;
         levels.Text = status.FormatLevels(swap.Checked);
         icon.Text = $"ZMK Split Battery Tray | {levels.Text}";
+
+        var (left, right) = swap.Checked ? (status.Right, status.Left) : (status.Left, status.Right);
+        (int? Left, int? Right)? steps = status.State == ConnectionState.Receiving
+            ? (BatteryBarsIcon.GetStep(left), BatteryBarsIcon.GetStep(right))
+            : null;
+        if (steps == barSteps)
+            return;
+
+        var nextIcon = steps is { } bars
+            ? BatteryBarsIcon.Create(bars.Left, bars.Right)
+            : null;
+        icon.Icon = nextIcon ?? batteryIcon;
+        barsIcon?.Dispose();
+        barsIcon = nextIcon;
+        barSteps = steps;
     }
 
     private void ToggleStartup()
@@ -111,6 +128,7 @@ internal sealed class TrayApplication : ApplicationContext
         {
             cancellation.Cancel();
             icon.Dispose();
+            barsIcon?.Dispose();
             batteryIcon.Dispose();
             menu.Dispose();
             cancellation.Dispose();
