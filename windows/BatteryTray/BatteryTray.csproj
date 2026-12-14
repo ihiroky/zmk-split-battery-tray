@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <AssemblyTitle>ZMK Split Battery Tray</AssemblyTitle>
+    <Product>ZMK Split Battery Tray</Product>
+    <ApplicationIcon>Battery.ico</ApplicationIcon>
+  </PropertyGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="Battery.ico" LogicalName="ZmkSplitBattery.Battery.ico" />
+    <ProjectReference Include="../BatteryHid/BatteryHid.csproj" />
+  </ItemGroup>
+</Project>
