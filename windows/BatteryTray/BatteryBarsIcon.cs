@@ -7,17 +7,28 @@ internal static class BatteryBarsIcon
     private const int GridSize = 16;
     private const int Steps = 10;
     private static readonly Color TrackColor = Color.FromArgb(32, 33, 36);
-    private static readonly Color FillColor = Color.FromArgb(94, 224, 174);
+    private static readonly Color GreenFill = Color.FromArgb(94, 224, 174);
+    private static readonly Color YellowFill = Color.FromArgb(255, 214, 79);
+    private static readonly Color RedFill = Color.FromArgb(255, 99, 99);
 
-    public static int? GetStep(int? level) => level switch
+    public readonly record struct Bar(int Height, Color Fill);
+
+    public static Bar? GetBar(int? level)
     {
-        null => null,
-        0 => 0,
-        100 => Steps,
-        int percent => Math.Clamp((percent + 5) / 10, 1, Steps - 1)
-    };
+        if (level is not int percent)
+            return null;
 
-    public static Icon Create(int? left, int? right)
+        var height = percent == 100 ? Steps : Math.Clamp((percent + 5) / 10, 1, Steps - 1);
+        var fill = percent switch
+        {
+            < 20 => RedFill,
+            < 40 => YellowFill,
+            _ => GreenFill
+        };
+        return new Bar(height, fill);
+    }
+
+    public static Icon Create(Bar? left, Bar? right)
     {
         var size = SystemInformation.SmallIconSize;
         using var bitmap = new Bitmap(size.Width, size.Height);
@@ -25,9 +36,8 @@ internal static class BatteryBarsIcon
         {
             graphics.ScaleTransform(size.Width / (float)GridSize, size.Height / (float)GridSize);
             using var track = new SolidBrush(TrackColor);
-            using var fill = new SolidBrush(FillColor);
-            DrawBar(graphics, track, fill, 0, left);
-            DrawBar(graphics, track, fill, 9, right);
+            DrawBar(graphics, track, 0, left);
+            DrawBar(graphics, track, 9, right);
         }
 
         var handle = bitmap.GetHicon();
@@ -42,17 +52,20 @@ internal static class BatteryBarsIcon
         }
     }
 
-    private static void DrawBar(Graphics graphics, Brush track, Brush fill, int x, int? step)
+    private static void DrawBar(Graphics graphics, Brush track, int x, Bar? bar)
     {
         const int top = 3;
         graphics.FillRectangle(track, x, top - 2, 7, Steps + 4);
         graphics.FillRectangle(Brushes.White, x + 1, top - 1, 5, Steps + 2);
         graphics.FillRectangle(track, x + 2, top, 3, Steps);
 
-        if (step is null)
+        if (bar is { } value)
+        {
+            using var fill = new SolidBrush(value.Fill);
+            graphics.FillRectangle(fill, x + 2, top + Steps - value.Height, 3, value.Height);
+        }
+        else
             graphics.FillRectangle(Brushes.White, x + 2, top + Steps / 2, 3, 1);
-        else if (step.Value > 0)
-            graphics.FillRectangle(fill, x + 2, top + Steps - step.Value, 3, step.Value);
     }
 
     [DllImport("user32.dll", ExactSpelling = true)]
